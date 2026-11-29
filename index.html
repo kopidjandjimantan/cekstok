@@ -1,21 +1,41 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d71920"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><title>Cek Stok Pendamping</title></head>
-<body><header><div class="logo">CS</div><div><h1>Cek Stok Pendamping</h1><small>P263 • Catat dari tampilan CHECK EXPIRED</small></div></header>
-<main>
-
-<section class="card" id="apiCard">
-<h2>Hubungkan CHECK EXPIRED • P263</h2>
-<p class="hint">Uji baca melalui backend Vercel. Endpoint dan parameter berasal dari pemeriksaan statis APK; metode GET dan format respons masih perlu diverifikasi. Tidak ada password atau token yang disimpan di browser.</p>
-<label>Jenis pencarian
-<select id="apiMode"><option value="plu">PLU / Barcode</option><option value="rack">Rak</option></select>
-</label>
-<label id="apiQueryLabel">PLU / Barcode<input id="apiQuery" placeholder="Masukkan PLU atau barcode"></label>
-<button id="apiSearch" class="secondary">Uji pencarian API</button>
-<div id="apiStatus" role="status" class="hint">Status: backend belum dikonfigurasi.</div>
-<pre id="apiResult" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto"></pre>
-</section>
-\n<section class="card"><h2>1. Masukkan data</h2><label>Rak<input id="rack" placeholder="Contoh: NA1"></label><label>PLU / Barcode<input id="code" placeholder="Masukkan atau scan kode"></label><label>Nama barang<input id="name" placeholder="Nama barang"></label><div class="grid"><label>Planogram<input id="plan" placeholder="Qty planogram"></label><label>OH (stok)<input id="oh" placeholder="On hand"></label></div><label>Tanggal expired terdekat<input id="expiry" placeholder="DD/MM/YYYY"></label><label>ADD<input id="add" placeholder="ADD"></label><button id="save">Simpan catatan</button></section>
-<section class="card"><h2>2. Baca screenshot (OCR)</h2><p class="hint">Pilih screenshot dari aplikasi CHECK EXPIRED. Pemrosesan OCR dilakukan di perangkat melalui Tesseract.js CDN; gambar tidak dikirim ke server aplikasi ini.</p><input type="file" id="image" accept="image/*"><button id="ocr" class="secondary">Baca teks gambar</button><div id="status"></div><textarea id="raw" rows="7" placeholder="Hasil OCR akan muncul di sini. Periksa dan salin nilainya ke kolom data."></textarea><button id="parse" class="secondary">Isi kolom dari teks OCR</button></section>
-<section class="card"><h2>3. Riwayat lokal</h2><div class="toolbar"><button id="export" class="secondary">Ekspor CSV</button><button id="clear" class="danger">Hapus riwayat</button></div><div id="history"></div></section>
-</main><footer>Versi pendamping • Data disimpan di browser perangkat ini</footer>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="app.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d32">
+  <meta name="description" content="CEK STOK BARANG - pencarian produk berdasarkan PLU">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <title>CEK STOK BARANG</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand-mark">▦</div>
+    <div><h1>CEK STOK BARANG</h1><p>Pencarian produk & informasi stok</p></div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>Cari barang</h2>
+      <label for="plu">PLU produk</label>
+      <div class="searchline">
+        <input id="plu" inputmode="numeric" autocomplete="off" placeholder="Contoh: 415860">
+        <button id="search">Cari</button>
+      </div>
+      <label for="testKey">Kunci tes server</label>
+      <input id="testKey" type="password" autocomplete="off" placeholder="Masukkan CEX_TEST_KEY">
+      <p class="hint">Kunci hanya digunakan untuk permintaan ini dan tidak disimpan oleh aplikasi.</p>
+      <div id="status" class="status" role="status">Masukkan PLU dan kunci tes untuk memulai.</div>
+    </section>
+    <section class="panel">
+      <h2>Hasil pencarian</h2>
+      <div id="result" class="result empty">Belum ada hasil pencarian.</div>
+    </section>
+    <p class="foot">CEK STOK BARANG · Versi uji 0.1.0 · Mode baca saja</p>
+  </main>
+  <script src="/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+  </script>
+</body>
+</html>
