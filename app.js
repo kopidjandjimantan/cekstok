@@ -14,4 +14,54 @@ $('save').onclick=()=>{const row=Object.fromEntries(ids.map(id=>[id,$(id).value.
 window.delRow=i=>{const a=getRows();a.splice(i,1);localStorage.setItem('cekstok_rows',JSON.stringify(a));render()};
 $('clear').onclick=()=>{if(confirm('Hapus seluruh riwayat di perangkat ini?')){localStorage.removeItem('cekstok_rows');render()}};
 $('export').onclick=()=>{const a=getRows();if(!a.length)return alert('Riwayat kosong');const keys=['rack','code','name','plan','oh','expiry','add','date'];const csv=[keys.join(','),...a.map(r=>keys.map(k=>`"${String(r[k]||'').replace(/"/g,'""')}"`).join(','))].join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='cek-stok.csv';link.click();URL.revokeObjectURL(link.href)};
-render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// CHECK EXPIRED read-only integration probe. The server-side proxy is disabled
+// until an authorized API authentication method is configured in Vercel.
+const apiMode = document.getElementById('apiMode');
+const apiQuery = document.getElementById('apiQuery');
+const apiLabel = document.getElementById('apiQueryLabel');
+const apiStatus = document.getElementById('apiStatus');
+const apiResult = document.getElementById('apiResult');
+const apiSearch = document.getElementById('apiSearch');
+
+if (apiMode) {
+  apiMode.addEventListener('change', () => {
+    const isRack = apiMode.value === 'rack';
+    apiLabel.firstChild.textContent = isRack ? 'Kode rak' : 'PLU / Barcode';
+    apiQuery.placeholder = isRack ? 'Contoh: NA1' : 'Masukkan PLU atau barcode';
+    apiQuery.value = '';
+  });
+
+  apiSearch.addEventListener('click', async () => {
+    const value = apiQuery.value.trim();
+    if (!value) {
+      apiStatus.textContent = 'Masukkan PLU/barcode atau kode rak terlebih dahulu.';
+      return;
+    }
+    apiSearch.disabled = true;
+    apiStatus.textContent = 'Menghubungi backend Vercel…';
+    apiResult.textContent = '';
+    const endpoint = apiMode.value === 'rack' ? 'item_by_rak' : 'getPlu';
+    const param = apiMode.value === 'rack' ? 'rack' : 'plu';
+    try {
+      const url = `/api/cex?endpoint=${encodeURIComponent(endpoint)}&${param}=${encodeURIComponent(value)}`;
+      const response = await fetch(url, {headers: {'Accept':'application/json'}});
+      const body = await response.text();
+      let formatted = body;
+      try { formatted = JSON.stringify(JSON.parse(body), null, 2); } catch (_) {}
+      apiResult.textContent = formatted.slice(0, 16000);
+      if (response.status === 503) {
+        apiStatus.textContent = 'Backend belum dikonfigurasi. Lihat README bagian Integrasi API.';
+      } else if (!response.ok) {
+        apiStatus.textContent = `Permintaan gagal (HTTP ${response.status}). Periksa konfigurasi autentikasi dan kontrak API.`;
+      } else {
+        apiStatus.textContent = 'Respons diterima. Struktur data belum dipetakan otomatis; periksa hasil di bawah.';
+      }
+    } catch (err) {
+      apiStatus.textContent = 'Tidak dapat menghubungi backend: ' + err.message;
+    } finally {
+      apiSearch.disabled = false;
+    }
+  });
+}

@@ -1,65 +1,74 @@
-# Cek Stok P263 — update integrasi
+# Cek Stok P263 — integrasi CHECK EXPIRED (probe baca)
 
-## Kondisi aplikasi
-- PWA statis untuk Vercel (Framework Preset: Other).
-- Pencatatan dan riwayat masih lokal di browser (`localStorage`).
-- OCR screenshot berjalan di perangkat melalui Tesseract.js CDN.
-- Store ID yang disiapkan: `P263`.
-- Belum ada koneksi live ke layanan CHECK EXPIRED.
+## Status
+Proyek ini menambahkan UI uji pencarian PLU dan rak serta backend Vercel serverless
+yang hanya meneruskan permintaan GET ke endpoint yang diizinkan. Ini adalah
+kerangka integrasi, BUKAN koneksi yang sudah aktif. Secara default endpoint
+backend mengembalikan HTTP 503 sampai pemilik sistem memberi metode akses API
+yang disetujui dan variabel lingkungan dikonfigurasi.
 
-## Endpoint yang teridentifikasi dari APK
-Base URL:
-`https://app.alfastore.co.id/prd/api/cex/`
+## Temuan statis dari APK yang tersedia
+Base URL: `https://app.alfastore.co.id/prd/api/cex/`
 
-Path yang terlihat pada APK:
-- `get_product_list/`
-- `get_product_detail/`
+Path yang terlihat:
 - `getPlu/`
+- `get_product_detail/`
+- `get_product_list/`
 - `get_rack_subdept/`
-- `get_umur_product/`
 - `item_by_rak/`
 - `getExpired/`
 - `item_expired/`
-- `expiredReason/`
-- `lewat_rh/`
-- `mendekati_rh/`
-- `partial_so_schedule/`
-- `tgl_expose/`
-- `UpdExpired/`
-- `DelCekExpired/`
-- `putExpired/`
 
-APK juga memuat `/prd/api/sis/login/` dan endpoint status toko.
-Temuan ini berasal dari pemeriksaan statis string APK. Ini TIDAK membuktikan
-metode HTTP, parameter lengkap, format JSON, maupun mekanisme autentikasi.
+String query yang tertanam:
+- `storeId=`
+- `&plu=`
+- `&rack=`
 
-## Mengaktifkan integrasi live
-Sebelum menulis konektor API, diperlukan dokumentasi/izin integrasi dari pemilik
-sistem atau kontrak API resmi yang menjelaskan:
-1. metode login dan alur token/session;
-2. header yang diwajibkan dan masa berlaku token;
-3. metode HTTP dan parameter untuk setiap endpoint;
-4. contoh respons sukses dan gagal (hapus data pribadi/rahasia);
-5. batas penggunaan dan izin akses untuk Store ID P263.
+Skema lokal yang ditemukan mencakup `plu`, `barcode`, `descp`, `planogram`,
+`on_hand`, `subdept`, `tgl_exp_terdekat`, `hari_remain`, dan `store_id`.
+APK juga memuat string `/prd/api/sis/login/`, tetapi format login, HTTP method,
+header, token/session, serta struktur respons belum dapat dipastikan dari
+pemeriksaan string statis. Tidak boleh menganggap endpoint login sebagai API
+yang boleh dipanggil dengan kredensial aplikasi.
 
-Jangan menyimpan NIK, password, cookie, atau token di `app.js`, HTML, atau
-variabel frontend. Jika integrasi disetujui, autentikasi dan pemanggilan API
-harus dilakukan dari backend/serverless function dengan secret Vercel
-Environment Variables. Jangan mencoba melewati autentikasi aplikasi.
+Satu percobaan membuka endpoint daftar produk tanpa autentikasi melalui browser
+alat tidak berhasil diakses. Karena itu tidak ada bukti bahwa endpoint dapat
+diakses publik.
 
-## Deployment Vercel
-- Root Directory: folder proyek ini.
-- Framework Preset: Other.
-- Build Command: kosong.
-- Output Directory: `.`.
+## Cara mengaktifkan setelah mendapat izin akses API
+Di Vercel → Project → Settings → Environment Variables, tambahkan:
+
+- `CEX_API_ENABLED` = `true`
+- `CEX_AUTH_HEADER_NAME` = nama header resmi yang didokumentasikan oleh pemilik API
+- `CEX_AUTH_HEADER_VALUE` = nilai kredensial integrasi resmi yang diberikan pengelola
+
+Jika pemilik API secara eksplisit menyatakan endpoint baca tidak membutuhkan
+autentikasi, gunakan `CEX_ALLOW_ANONYMOUS_READ=true` sebagai pengganti dua
+variabel header. Jangan mengaktifkan opsi ini hanya berdasarkan tebakan.
+
+Jangan gunakan NIK/password login aplikasi sebagai `CEX_AUTH_HEADER_VALUE`.
+Jangan menyimpan password, cookie sesi aplikasi, atau token pengguna di frontend.
+Jangan melakukan bypass certificate pinning, reverse-engineer session rahasia,
+atau mengakses data toko tanpa izin.
+
+Setelah env var resmi tersedia, redeploy Vercel. UI menyediakan uji GET:
+- `getPlu/?storeId=P263&plu=...`
+- `item_by_rak/?storeId=P263&rack=...`
+
+Catatan: GET dan nama parameter disusun dari string URL/query yang ditemukan
+dalam APK; HTTP method dan kebutuhan parameter masih harus dikonfirmasi oleh
+pengelola API. Proxy dibatasi hanya ke GET dan endpoint allowlist. Respons
+ditampilkan mentah untuk inspeksi karena skema JSON belum diketahui.
+
+## Deploy
+- Root Directory: `.`
+- Framework Preset: Other
+- Build Command: kosong
+- Output Directory: `.`
 - Deploy ulang setelah upload.
-- Setelah deploy, tutup aplikasi/PWA lalu buka ulang. Jika cache lama masih
-  muncul, lakukan hard refresh atau hapus data situs di browser.
 
-## Perubahan pada update ini
-- Menghapus service worker duplikat; aplikasi hanya mendaftarkan `sw.js`.
-- Mengganti strategi cache dan menaikkan versi cache agar deployment baru
-  tidak terus tertahan oleh cache lama.
-- Menambahkan status integrasi agar aplikasi tidak memberi kesan bahwa data
-  live sudah tersambung.
-- Tidak memasukkan kredensial login ke dalam proyek.
+## Keamanan
+Endpoint proxy ini hanya mengizinkan endpoint baca yang ada di allowlist,
+memaksa `storeId=P263`, memvalidasi input, tidak meneruskan header browser,
+dan tidak menulis rahasia ke log. Jangan menambahkan endpoint update/delete
+sebelum ada otorisasi dan kontrak API tertulis.
