@@ -1,1 +1,21 @@
-{"name":"Cek Stok P263","short_name":"Cek Stok","start_url":"/","display":"standalone","background_color":"#f5f6f8","theme_color":"#ef554e","description":"Prototype pencarian stok toko","icons":[{"src":"/public/icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/public/icons/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Cek Stok P263",
+  "short_name": "Cek Stok",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#ef554e",
+  "description": "Prototype pencarian stok toko",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
