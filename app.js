@@ -14,4 +14,4 @@ $('save').onclick=()=>{const row=Object.fromEntries(ids.map(id=>[id,$(id).value.
 window.delRow=i=>{const a=getRows();a.splice(i,1);localStorage.setItem('cekstok_rows',JSON.stringify(a));render()};
 $('clear').onclick=()=>{if(confirm('Hapus seluruh riwayat di perangkat ini?')){localStorage.removeItem('cekstok_rows');render()}};
 $('export').onclick=()=>{const a=getRows();if(!a.length)return alert('Riwayat kosong');const keys=['rack','code','name','plan','oh','expiry','add','date'];const csv=[keys.join(','),...a.map(r=>keys.map(k=>`"${String(r[k]||'').replace(/"/g,'""')}"`).join(','))].join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='cek-stok.csv';link.click();URL.revokeObjectURL(link.href)};
-render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
